@@ -30,4 +30,4 @@ jobs:
             --retry 3 \
             --retry-delay 20 \
             --max-time 180 \
-            "$HF_BACKEND_URL/health"
+            "$HF_BACKEND_URL/"
