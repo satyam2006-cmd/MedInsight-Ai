@@ -21,11 +21,12 @@ class Settings(BaseSettings):
     HOST: str = os.getenv("HOST", "127.0.0.1")
     PORT: int = int(os.getenv("PORT", "8000"))
     DEBUG: bool = os.getenv("DEBUG", "False").lower() == "true"
+    FRONTEND_URL: str = os.getenv("FRONTEND_URL", "https://medinsightai-delta.vercel.app").strip().rstrip("/")
     CORS_ALLOW_ORIGINS: list[str] = [
-        origin.strip()
+        origin.strip().rstrip("/")
         for origin in os.getenv(
             "CORS_ALLOW_ORIGINS",
-            "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000",
+            "https://medinsightai-delta.vercel.app,http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000",
         ).split(",")
         if origin.strip()
     ]
@@ -46,6 +47,9 @@ class Settings(BaseSettings):
 settings = Settings()
 if not settings.GEMINI_MODEL.strip():
     settings.GEMINI_MODEL = "gemini-3.5-flash-lite"
+if settings.FRONTEND_URL and "*" not in settings.CORS_ALLOW_ORIGINS:
+    if settings.FRONTEND_URL not in settings.CORS_ALLOW_ORIGINS:
+        settings.CORS_ALLOW_ORIGINS.append(settings.FRONTEND_URL)
 
 # Diagnostic logging for deployment
 import logging
