@@ -22,7 +22,7 @@ jobs:
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Authorization: Bearer $SUPABASE_ANON_KEY"
 
-      - name: Check Hugging Face
+      - name: Check Render Backend
         env:
           HF_BACKEND_URL: ${{ secrets.HF_BACKEND_URL }}
         run: |
