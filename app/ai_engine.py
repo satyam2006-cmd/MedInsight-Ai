@@ -36,6 +36,18 @@ class AIEngine:
                 rag_context = rag_service.retrieve_context(extracted_text)
                 logger.info("Retrieved RAG context for grounding.")
 
+            is_english = (target_language or "English").strip().lower() == "english"
+            translation_rule = (
+                '6. Provide a field "hindi_translation" which MUST be an empty string.'
+                if is_english
+                else f'6. Provide "hindi_translation" as an accurate, patient-friendly translation of "summary" into {target_language}.'
+            )
+            findings_lang_rule = (
+                "7. Highlight key findings and potential health concerns (non-diagnostic)."
+                if is_english
+                else f"7. Highlight key findings and potential health concerns (non-diagnostic) written in {target_language}."
+            )
+
             # Base prompt for the AI
             prompt_instr = f"""
             You are an expert medical communicator. 
@@ -53,8 +65,8 @@ class AIEngine:
                - If High: "This report contains findings that are Worrying/Alert."
                - If Medium: "This report contains findings that are an Alert (Moderate concern)."
                - If Low: "This report indicates findings that are Low Tension / Low Risk."
-            6. Provide a placeholder field "translated_summary" which MUST be an empty string for now.
-            7. Highlight key findings and potential health concerns (non-diagnostic).
+            {translation_rule}
+            {findings_lang_rule}
             8. Determine Risk Level: Low, Medium, or High.
                High -> critical values, malignant, urgent, severe abnormalities
                Medium -> mild or moderate abnormalities
@@ -63,8 +75,8 @@ class AIEngine:
             OUTPUT FORMAT:
             You MUST return valid JSON matching this schema:
             {{
-              "summary": "Simple explanation here",
-              "hindi_translation": "",
+              "summary": "Simple explanation in English here",
+              "hindi_translation": "{'(empty string)' if is_english else f'Translation of summary in {target_language}'}",
               "risk_level": "Low/Medium/High",
               "key_findings": ["Finding 1", "Finding 2"],
               "potential_concerns": ["Concern 1", "Concern 2"],
@@ -107,24 +119,12 @@ class AIEngine:
             else:
                 json_data = json.loads(raw_text)
 
-            # Translation handle
+            # Translation handle (already produced by Gemini in the same call; fallback only if empty)
             summary_en = json_data.get("summary", "")
-            if summary_en and target_language.lower() != 'english':
-                translated = translation_service.translate_text(summary_en, target_language)
-                json_data["hindi_translation"] = translated
-                
-                if "key_findings" in json_data:
-                    json_data["key_findings"] = [
-                        translation_service.translate_text(f, target_language) 
-                        for f in json_data["key_findings"]
-                    ]
-                if "potential_concerns" in json_data:
-                    json_data["potential_concerns"] = [
-                        translation_service.translate_text(c, target_language) 
-                        for c in json_data["potential_concerns"]
-                    ]
-            else:
+            if is_english:
                 json_data["hindi_translation"] = summary_en
+            elif not (json_data.get("hindi_translation") or "").strip() and summary_en:
+                json_data["hindi_translation"] = translation_service.translate_text(summary_en, target_language)
 
             json_data["target_language"] = target_language
             return AnalysisResponse(**json_data)
