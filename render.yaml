@@ -13,3 +13,5 @@ services:
         sync: false
       - key: CORS_ALLOW_ORIGINS
         sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash-lite

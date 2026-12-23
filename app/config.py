@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     
     # API Keys
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY") or os.getenv("Gemini_API_KEY") or ""
-    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+    GEMINI_MODEL: str = (os.getenv("GEMINI_MODEL") or "").strip() or "gemini-2.5-flash-lite"
     GOOGLE_APPLICATION_CREDENTIALS: Optional[str] = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
     SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
     SUPABASE_KEY: str = os.getenv("SUPABASE_KEY", "")
@@ -44,6 +44,8 @@ class Settings(BaseSettings):
         case_sensitive = True
 
 settings = Settings()
+if not settings.GEMINI_MODEL.strip():
+    settings.GEMINI_MODEL = "gemini-2.5-flash-lite"
 
 # Diagnostic logging for deployment
 import logging
