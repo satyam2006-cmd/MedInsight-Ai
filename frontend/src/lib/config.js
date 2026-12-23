@@ -3,7 +3,7 @@
  * This file handles resolving environment variables and ensures consistency across the app.
  */
 
-const rawApiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : '');
+const rawApiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'https://medinsight-ai-p8ce.onrender.com' : '');
 
 if (!rawApiUrl) {
     throw new Error('Missing VITE_API_URL. Set it in your frontend environment file.');
